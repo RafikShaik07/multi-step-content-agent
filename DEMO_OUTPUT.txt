@@ -1,0 +1,85 @@
+
+=== PLAN ===
+[STEP] 1/2
+[COST] $0.0014 of $0.2500 (1500 in / 400 out tokens this step)
+
+=== RESEARCH ===
+[STEP] 1/6
+[COST] $0.0029 of $0.2500 (1500 in / 400 out tokens this step)
+[TOOL] search_web({'query': 'Where does Sunrise Roasters buy its beans?'})
+[RESULT] Findings about 'Where does Sunrise Roasters buy its beans?' [1].  Sources: [1] Demo source - https://example.com
+[TOOL] search_web({'query': 'What are specialty coffee trends?'})
+[RESULT] Findings about 'What are specialty coffee trends?' [2].  Sources: [2] Demo source - https://example.com
+[STEP] 2/6
+[COST] $0.0043 of $0.2500 (1500 in / 400 out tokens this step)
+
+=== WRITE-1 ===
+[STEP] 1/2
+[COST] $0.0058 of $0.2500 (1500 in / 400 out tokens this step)
+
+=== REVIEW-1 ===
+[STEP] 1/8
+[COST] $0.0072 of $0.2500 (1500 in / 400 out tokens this step)
+[TOOL] get_fact({'source_number': 1})
+[RESULT] Source [1]: Demo source for: Where does Sunrise Roasters buy its bean - https://example.com/401 Fact-sheet lines citing it: - FACT: Sunrise ...
+[TOOL] get_fact({'source_number': 2})
+[RESULT] Source [2]: Demo source for: What are specialty coffee trends? - https://example.com/998 Fact-sheet lines citing it: - FACT: Interest in spe...
+[STEP] 2/8
+[COST] $0.0087 of $0.2500 (1500 in / 400 out tokens this step)
+Reviewer round 1: 4 issue(s) caught (3 by source scan, 1 by reviewer model)
+
+=== WRITE-2 ===
+[STEP] 1/2
+[COST] $0.0101 of $0.2500 (1500 in / 400 out tokens this step)
+
+=== REVIEW-2 ===
+[STEP] 1/8
+[COST] $0.0116 of $0.2500 (1500 in / 400 out tokens this step)
+Reviewer round 2: 0 issue(s) caught (0 by source scan, 0 by reviewer model)
+
+======================================================================
+REVIEWER REPORT (scripted demo data)
+======================================================================
+# Reviewer report: claims caught
+
+## Round 1: 4 issue(s)
+
+| Section | Problem | Caught by | Claim | Required fix | After revision |
+|---|---|---|---|---|---|
+| BLOG POST | no_source | scan | Over 90% of customers say it is the best coffee they have tried. | Add a [n] citation from the fact sheet, or remove or soften the claim. | fixed (no longer flagged) |
+| BLOG POST | invalid_citation | scan | Specialty coffee grew 12% last year [7]. | Source [7] does not exist. Use a valid source number or remove the claim. | fixed (no longer flagged) |
+| SOCIAL POST 2 | no_source | scan | We have been roasting since 2015! | Add a [n] citation from the fact sheet, or remove or soften the claim. | fixed (no longer flagged) |
+| NEWSLETTER | not_supported | llm | Our farms use less water than the industry average [2]. | Source [2] only says specialty coffee interest is growing. It says nothing about water use. | fixed (no longer flagged) |
+
+## Round 2: 0 issue(s)
+
+No issues. Pack approved.
+
+
+======================================================================
+TOOL CALL LOG (scripted demo data)
+======================================================================
+# Tool call log
+
+Total tool calls: **4**. Full details are in `tool_calls.jsonl`.
+
+| # | Time | Stage | Tool | Arguments | Status | Seconds |
+|---|---|---|---|---|---|---|
+| 1 | 2026-11-30T05:16:42 | research | `search_web` | {"query": "Where does Sunrise Roasters buy its beans?"} | ok | 0.0 |
+| 2 | 2026-11-30T05:16:42 | research | `search_web` | {"query": "What are specialty coffee trends?"} | ok | 0.0 |
+| 3 | 2026-11-30T05:16:42 | review-1 | `get_fact` | {"source_number": 1} | ok | 0.0 |
+| 4 | 2026-11-30T05:16:42 | review-1 | `get_fact` | {"source_number": 2} | ok | 0.0 |
+
+======================================================================
+CHECKS
+======================================================================
+  CHECK PASS: final pack approved after revision
+  CHECK PASS: round 1 caught 4 issues (3 by source scan, 1 by reviewer)
+  CHECK PASS: caught a claim with no source
+  CHECK PASS: caught a citation to a source that does not exist
+  CHECK PASS: caught a claim its source does not support
+  CHECK PASS: every tool call was logged (2 searches + 2 fact lookups)
+  CHECK PASS: tool_calls.jsonl exists
+  CHECK PASS: content_pack.md written
+
+ALL CHECKS PASSED. Real pack: python main.py --brand "Your Brand"
